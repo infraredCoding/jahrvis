@@ -29,6 +29,13 @@ import { RouterLink, RouterView } from 'vue-router'
         >
           Studies
         </RouterLink>
+        <RouterLink
+          to="/shopping"
+          class="border-b-2 border-transparent px-1 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-bone-500 transition-colors hover:text-bone-100"
+          active-class="border-signal-500 text-signal-400"
+        >
+          Shopping
+        </RouterLink>
       </nav>
     </header>
 
