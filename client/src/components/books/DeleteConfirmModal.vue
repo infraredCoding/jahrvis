@@ -1,5 +1,5 @@
 <script setup>
-import BaseModal from './BaseModal.vue'
+import BaseModal from '@/components/shared/BaseModal.vue'
 
 const props = defineProps({
   open: { type: Boolean, default: false },

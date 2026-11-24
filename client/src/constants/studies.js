@@ -1,0 +1,5 @@
+export const STUDY_STATUSES = ['PLANNING', 'STUDYING', 'PAUSED', 'BACKLOG', 'COMPLETED']
+
+export const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH']
+
+export const TASK_TYPES = ['ONE_OFF', 'PROGRESS']
