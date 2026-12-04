@@ -6,6 +6,8 @@ Jahrvis is a self-hosted, single-user management system I'm building for myself.
 
 It isn't a product. There are no users, no sign-up flow, and no plans to make it one. It's a personal project — equal parts useful tool and something I can show off.
 
+![Jahrvis finance dashboard](docs/screenshots/banner.png)
+
 ## What exists today
 
 The app runs on a Spring Boot REST API backed by PostgreSQL with a Vue dashboard on the front end. The current modules are **books**, **studies**, **shopping**, and **finance**.
@@ -38,6 +40,24 @@ The finance dashboard (`/finance`) includes:
 - Loans in both directions (`I_OWE`, `OWED_TO_ME`) with payment history and remaining-amount tracking
 
 All dashboards share a deliberate wasteland/terminal aesthetic: charcoal surfaces, rust and amber signals, hazard stripes, scanlines, and monospace type, built with Tailwind CSS.
+
+## Screenshots
+
+All screenshots use disposable demo data. Account numbers and counterparties are fictional.
+
+| The Archive | Studies | Supply List |
+| --- | --- | --- |
+| [![Books dashboard](docs/screenshots/thumbs/archive.png)](docs/screenshots/archive.png) | [![Studies dashboard](docs/screenshots/thumbs/studies.png)](docs/screenshots/studies.png) | [![Shopping dashboard](docs/screenshots/thumbs/shopping.png)](docs/screenshots/shopping.png) |
+
+### Finance
+
+| Accounts | Transactions |
+| --- | --- |
+| [![Finance accounts](docs/screenshots/thumbs/finance-accounts.png)](docs/screenshots/finance-accounts.png) | [![Finance transactions](docs/screenshots/thumbs/finance-transactions.png)](docs/screenshots/finance-transactions.png) |
+
+| Budgets | Loans |
+| --- | --- |
+| [![Finance budgets](docs/screenshots/thumbs/finance-budgets.png)](docs/screenshots/finance-budgets.png) | [![Finance loans](docs/screenshots/thumbs/finance-loans.png)](docs/screenshots/finance-loans.png) |
 
 ## Planned modules
 
