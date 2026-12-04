@@ -8,7 +8,7 @@ It isn't a product. There are no users, no sign-up flow, and no plans to make it
 
 ## What exists today
 
-The app runs on a Spring Boot REST API backed by PostgreSQL with a Vue dashboard on the front end. Two modules are fully working: **books** and **studies**.
+The app runs on a Spring Boot REST API backed by PostgreSQL with a Vue dashboard on the front end. The current modules are **books**, **studies**, **shopping**, and **finance**.
 
 The books dashboard includes:
 
@@ -28,14 +28,22 @@ The studies dashboard (`/studies`) includes:
 - Tasks that are either one-off (done/not done) or progress-based (`completedUnits / totalUnits`) with an inline **Log Units** control, plus priority (`LOW`, `MEDIUM`, `HIGH`) and notes
 - Delete guards: a category or subject with children cannot be purged until those children are cleared
 
-Both dashboards share a deliberate wasteland/terminal aesthetic: charcoal surfaces, rust and amber signals, hazard stripes, scanlines, and monospace type, built with Tailwind CSS.
+The finance dashboard (`/finance`) includes:
+
+- Accounts with starting balances, live balances, account numbers, and archiving
+- Income, expense, and transfer records; transfers move money between accounts with a single record
+- Managed income/expense categories
+- Recurring monthly or weekly **overall expense budgets** with names; every expense in the selected period counts toward the budget
+- Optional monthly carry-forward: an overspent month applies a negative adjustment to the same budget's next month and can only be applied once per month
+- Loans in both directions (`I_OWE`, `OWED_TO_ME`) with payment history and remaining-amount tracking
+
+All dashboards share a deliberate wasteland/terminal aesthetic: charcoal surfaces, rust and amber signals, hazard stripes, scanlines, and monospace type, built with Tailwind CSS.
 
 ## Planned modules
 
 These are the ideas driving the project, not implemented yet:
 
-- Finances: transactions, accounts, and cash-flow overview
-- Budgets and savings goals with progress toward targets
+- Savings goals with progress toward targets
 - Speedcubing log: solve times, averages, PBs, and training history
 - A shared "home" dashboard once more than one module exists
 
@@ -62,21 +70,21 @@ These are the ideas driving the project, not implemented yet:
 jahrvis/
 ├── pom.xml                     # Spring Boot backend
 ├── src/main/java/.../jahrvis/
-│   ├── controllers/            # REST controllers (BookController, study controllers)
-│   ├── services/               # Business logic (BookService, study services)
+│   ├── controllers/            # REST controllers (books, studies, shopping, finance)
+│   ├── services/               # Business logic and service contracts
 │   ├── repositories/           # Spring Data repositories
-│   ├── models/                 # JPA entities (Book, Category, Subject, Task, Resource)
-│   ├── dtos/                   # Request/response records for the studies API
-│   └── enums/                  # Domain enums (ReadingStatus, StudyStatus, Priority, TaskType)
+│   ├── models/                 # JPA entities, including models/finance
+│   ├── dtos/                   # Request/response records
+│   └── enums/                  # Domain enums, including enums/finance
 ├── src/main/resources/
 │   └── application.properties  # Datasource + JPA settings
 └── client/                     # Vue 3 + Vite front end
     └── src/
         ├── api/                # fetch wrapper + per-entity API modules
-        ├── constants/          # Study status/priority/type vocabularies
-        ├── stores/             # Pinia stores (books, studies)
-        ├── views/              # Dashboard pages (books, studies)
-        └── components/         # books/, studies/, and shared/ components
+        ├── constants/          # Shared vocabularies and finance tabs
+        ├── stores/             # Pinia stores (books, studies, shopping, finance)
+        ├── views/              # Dashboard pages (books, studies, shopping, finance)
+        └── components/         # books/, studies/, shopping/, finance/, and shared/
 ```
 
 ## API
@@ -192,6 +200,35 @@ A shopping target looks like this:
 ```
 
 `priority` is one of `LOW`, `MEDIUM`, or `HIGH`. `imageUrl` is nullable; when absent the UI renders a generic SVG. Amounts are decimals displayed with the Taka sign (`৳`). `eligibility` must be at least `cost` and `savedAmount` cannot be negative; a target is considered cleared once `savedAmount >= eligibility`.
+
+### Finance API
+
+Finance resources live under `/api/v1/finance`. Accounts, categories, transactions, and loans use the standard list/get/create/update/delete pattern. Loans also expose `GET|POST /api/v1/finance/loans/{loanId}/payments` and `DELETE /api/v1/finance/loans/{loanId}/payments/{paymentId}`.
+
+Budgets are recurring rules rather than separate records per month:
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/finance/budgets?date=YYYY-MM-DD` | List budgets with status calculated for the month/week containing `date` |
+| `GET` | `/api/v1/finance/budgets/{id}?date=YYYY-MM-DD` | Get one budget with calculated status |
+| `POST` | `/api/v1/finance/budgets` | Create a recurring budget |
+| `PUT` | `/api/v1/finance/budgets/{id}` | Update a recurring budget |
+| `DELETE` | `/api/v1/finance/budgets/{id}` | Delete a budget and its carry-forward adjustments |
+| `POST` | `/api/v1/finance/budgets/{id}/carry-forward?periodStart=YYYY-MM-DD` | Apply the selected month's overspend to the next month |
+
+A budget payload looks like this:
+
+```json
+{
+  "name": "Monthly Budget",
+  "periodType": "MONTHLY",
+  "limitAmount": 50000.00,
+  "carryForwardEnabled": true,
+  "notes": "All household spending"
+}
+```
+
+`periodType` is `MONTHLY` or `WEEKLY`; weekly budgets cannot enable carry-forward. Responses add the normalized `periodStart` plus `spent`, `carriedOverAdjustment`, `effectiveLimit`, `remaining`, `overspent`, and `canCarryForward` for the requested date. Every `EXPENSE` transaction in the period counts, regardless of category. Carry-forward is monthly-only, requires `carryForwardEnabled`, and is recorded once per source month.
 
 ## Getting started
 
